@@ -1,0 +1,111 @@
+{
+  "entities": {
+    "Product": {
+      "title": "Product",
+      "description": "HAIRGUARD smart helmet package configuration and inventory",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 2, "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "slug": { "type": "string", "minLength": 2, "maxLength": 64, "pattern": "^[a-z0-9\\-]+$" },
+        "name": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "tier": { "type": "string", "enum": ["basic", "smart", "premium"] },
+        "price": { "type": "number" },
+        "tagline": { "type": "string", "minLength": 4, "maxLength": 140 },
+        "description": { "type": "string", "minLength": 10, "maxLength": 800 },
+        "imageUrl": { "type": "string", "minLength": 5, "maxLength": 300 },
+        "stock": { "type": "number" },
+        "active": { "type": "boolean" },
+        "features": { "type": "array" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "slug", "name", "tier", "price", "tagline", "description", "imageUrl", "stock", "active", "features", "updatedAt"]
+    },
+    "Order": {
+      "title": "Order",
+      "description": "Pre-order helmet reservation request without live payment capture",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "minLength": 4, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "orderNumber": { "type": "string", "minLength": 4, "maxLength": 40, "pattern": "^[A-Z0-9\\-]+$" },
+        "customerName": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "customerEmail": { "type": "string", "format": "email", "maxLength": 160 },
+        "customerPhone": { "type": "string", "minLength": 7, "maxLength": 24 },
+        "shippingAddress": { "type": "string", "minLength": 5, "maxLength": 250 },
+        "city": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "postalCode": { "type": "string", "minLength": 4, "maxLength": 16 },
+        "items": { "type": "array" },
+        "totalAmount": { "type": "number" },
+        "status": { "type": "string", "enum": ["pending", "confirmed", "cancelled"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "orderNumber", "customerName", "customerEmail", "customerPhone", "shippingAddress", "city", "postalCode", "items", "totalAmount", "status", "createdAt", "updatedAt"]
+    },
+    "Feedback": {
+      "title": "Feedback",
+      "description": "Rider comfort feedback submission",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "minLength": 4, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "gender": { "type": "string", "enum": ["prefer_not_to_say", "male", "female", "non_binary"] },
+        "helmetComfortRating": { "type": "number" },
+        "hairComfortRating": { "type": "number" },
+        "suggestions": { "type": "string", "minLength": 3, "maxLength": 1000 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "name", "helmetComfortRating", "hairComfortRating", "suggestions", "createdAt"]
+    },
+    "UserPrivateProfile": {
+      "title": "UserPrivateProfile",
+      "description": "Private rider emergency contact and fit preferences",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "minLength": 4, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "emergencyContactName": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "emergencyContactPhone": { "type": "string", "minLength": 7, "maxLength": 24 },
+        "emergencyContactRelation": { "type": "string", "minLength": 2, "maxLength": 40 },
+        "preferredFit": { "type": "string", "enum": ["men", "women"] },
+        "preferredSize": { "type": "string", "enum": ["XS", "S", "M", "L", "XL"] },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "emergencyContactName", "emergencyContactPhone", "emergencyContactRelation", "updatedAt"]
+    },
+    "Inquiry": {
+      "title": "Inquiry",
+      "description": "Contact page message from a signed-in visitor",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "minLength": 4, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "email": { "type": "string", "format": "email", "maxLength": 160 },
+        "topic": { "type": "string", "minLength": 2, "maxLength": 60 },
+        "message": { "type": "string", "minLength": 5, "maxLength": 1500 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "name", "email", "topic", "message", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/products/{productId}": {
+      "schema": { "$ref": "#/entities/Product" },
+      "description": "Publicly readable catalog of HAIRGUARD helmet tiers; admin-only writes"
+    },
+    "/orders/{orderId}": {
+      "schema": { "$ref": "#/entities/Order" },
+      "description": "Customer pre-order reservations scoped to owner or admin"
+    },
+    "/feedback/{feedbackId}": {
+      "schema": { "$ref": "#/entities/Feedback" },
+      "description": "Rider comfort feedback submissions"
+    },
+    "/users/{userId}/private/{docId}": {
+      "schema": { "$ref": "#/entities/UserPrivateProfile" },
+      "description": "Isolated private emergency contact and helmet fit settings"
+    },
+    "/inquiries/{inquiryId}": {
+      "schema": { "$ref": "#/entities/Inquiry" },
+      "description": "Contact inquiries scoped to owner and admin"
+    }
+  }
+}

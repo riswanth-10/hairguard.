@@ -1,0 +1,8 @@
+{
+  "name": "HAIRGUARD",
+  "description": "Protect Your Head, Preserve Your Hair — Smart, hair-friendly motorcycle helmet platform with simulated BLE telemetry, safety engineering, and pre-order configurator.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
